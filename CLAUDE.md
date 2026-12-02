@@ -51,7 +51,7 @@
 ## 5. 예약 작업
 - **"자료함 확인·정리 제안"** (매일 08:47·17:47 KST, 푸시 알림): status≠done인 자료함 묶음을 살펴 어디에 둘지 제안 → 사용자가 "응/ㄱㄱ" 하면 등록·정리 완료 처리. 드라이브 원본은 절대 삭제하지 않음.
 
-- **업데이트 소식 메일** (2026-10-28~, 받는 사람: 경학님만 — DB `app_config.release_mail_to`로 바꿈):
+- **업데이트 소식 메일** (2026-10-28~, 받는 사람: 경학님·이상헌 원장·임현주 제작실장(2026-12-02~) — DB `app_config.release_mail_to`에 쉼표로 나열):
   - 자동: `.github/workflows/release-mail.yml`이 main 푸시 1분 뒤 edge function **`archive-release-mail`**(verify_jwt=false) 호출 → 공개 저장소의 새 커밋을 읽어 메일 1통(이미 보낸 커밋은 `release_mail_last_sha`로 건너뜀). 코드는 `supabase/functions/archive-release-mail/index.ts` (저장소 = 배포본).
   - 수동(쉬운 말, DB만 바뀌는 작업용): `POST https://xflelzgpwgavtwixiolg.supabase.co/functions/v1/archive-release-mail`, 헤더 `x-release-key`=DB `app_config.release_mail_key`(SQL로 읽어 쓰고 어디에도 적지 않음), 본문 `{"manual":true,"title":"…","items":[{"title":"…","body":"…"}]}`.
 
