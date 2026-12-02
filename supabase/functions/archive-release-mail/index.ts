@@ -32,8 +32,12 @@ function html(heading: string, items: { title: string; body?: string }[]) {
 }
 async function send(c: Record<string, string>, subject: string, body: string) {
   if (!c.mail_relay_url || !c.mail_relay_secret || !c.release_mail_to) return { ok: false, reason: "not-configured" };
-  const r = await fetch(c.mail_relay_url, { method: "POST", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify({ secret: c.mail_relay_secret, to: c.release_mail_to, subject, html: body }), redirect: "follow", signal: AbortSignal.timeout(20_000) });
-  try { return JSON.parse(await r.text()); } catch { return { ok: false, reason: `HTTP ${r.status}` }; }
+  const out: any[] = [];
+  for (const to of c.release_mail_to.split(/[,;\s]+/).filter(Boolean)) {
+    const r = await fetch(c.mail_relay_url, { method: "POST", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify({ secret: c.mail_relay_secret, to, subject, html: body }), redirect: "follow", signal: AbortSignal.timeout(20_000) });
+    try { out.push({ to, ...JSON.parse(await r.text()) }); } catch { out.push({ to, ok: false, reason: `HTTP ${r.status}` }); }
+  }
+  return { ok: out.length > 0 && out.every((x) => x.ok), results: out };
 }
 
 Deno.serve(async (req) => {
