@@ -12,6 +12,12 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Hi5 아카이브" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script>
+      // 앱 설치: 설치 창 신호를 미리 잡아 두고(화면이 늦게 떠도 쓸 수 있게) 서비스워커를 등록한다
+      window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__hi5Install = e; window.dispatchEvent(new Event("hi5-install-ready")); });
+      window.addEventListener("appinstalled", function () { window.__hi5Install = null; window.dispatchEvent(new Event("hi5-install-ready")); });
+      if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.getRegistration("./").then(function (r) { if (!r) navigator.serviceWorker.register("./sw.js", { scope: "./" }); }); });
+    </script>
   </head>
   <body>
     <div id="root"></div>
